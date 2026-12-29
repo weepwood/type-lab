@@ -1,4 +1,8 @@
-import * as hb from 'harfbuzzjs'
+let hb
+export async function engine() {
+  hb ??= await import('harfbuzzjs')
+}
+export const hasFont = (key) => !window.webAssets || cache.has(key)
 export const fonts = {
   serif: 'Source Serif 4',
   PlayfairDisplay: 'Playfair Display',
@@ -11,8 +15,16 @@ export const clamp = (x, a, b) => Math.min(b, Math.max(a, x))
 export const code = (c) =>
   'U+' + c.codePointAt(0).toString(16).padStart(4, '0').toUpperCase()
 const cache = new Map()
+// Synchronous geometry may discover a fallback only after shaping the selected font.
+export class FontNeeded extends Error {
+  constructor(key) {
+    super(key)
+    this.key = key
+  }
+}
 export function load(key, data) {
   if (cache.has(key)) return cache.get(key)
+  if (!data && window.webAssets) throw new FontNeeded(key)
   const raw =
     data ||
     (Uint8Array.fromBase64
@@ -52,8 +64,11 @@ export function load(key, data) {
   cache.set(key, model)
   return model
 }
-load('sc')
-load('mono')
+if (!window.webAssets) {
+  await engine()
+  load('sc')
+  load('mono')
+}
 export function inspect(font, c, id = font.nominalGlyph(c.codePointAt(0))) {
   const {
     xBearing: x = 0,

@@ -24,11 +24,13 @@ jobs:
       - run: npm run build
       - run: npm test
       - run: npm run scroll
-      - name: Upload the three standalone pages
+      - run: npm run build:pages
+      - run: npm run test:pages
+      - name: Upload the optimized site
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
-          path: dist
+          path: site
 
   deploy:
     needs: chromium

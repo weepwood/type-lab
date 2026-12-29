@@ -98,10 +98,7 @@ export function scriptLayout(
     counts = new Map(),
     charsIn = [...text.normalize('NFC')].filter((c) => c !== '\n')
   let pos = -1
-  const model = load(scroll ? 'wei' : face),
-    font = model.fontAt(model.def),
-    fallback = load('sc'),
-    alt = fallback.fontAt(400)
+  let model, font, fallback, alt
   let rows = [],
     total = 0,
     chars = 0,
@@ -125,6 +122,10 @@ export function scriptLayout(
             ? selectSource(charsIn, pos, occurrence, pins[pos])
             : null
         counts.set(ch, occurrence + 1)
+        if (!source && !model) {
+          model = load(scroll ? 'wei' : face)
+          font = model.fontAt(model.def)
+        }
         const entry = source
           ? scrollGlyph(source)
           : model.has(ch)
@@ -138,6 +139,10 @@ export function scriptLayout(
           total += entry.strokes.length
           chars++
         } else {
+          if (!entry && !fallback) {
+            fallback = load('sc')
+            alt = fallback.fontAt(400)
+          }
           const glyph =
             entry ?? (fallback.has(ch) ? getGlyph(fallback, alt, ch) : null)
           if (glyph) {

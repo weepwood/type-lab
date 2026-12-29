@@ -1,24 +1,29 @@
 import { inflateSync, strFromU8 } from 'fflate'
 import { load, inspect } from './type'
 const pages = new Map()
+export function cachePage(page, bytes) {
+  pages.set(page, JSON.parse(strFromU8(inflateSync(bytes))))
+  if (pages.size > 40) pages.delete(pages.keys().next().value)
+}
 export function findHanzi(ch) {
   const page = ch.codePointAt(0) >> 6
   if (!window.strokeFiles[page]) return null
   if (!pages.has(page)) {
     const packed = window.strokeFiles[page]
-    const bytes = Uint8Array.fromBase64
-      ? Uint8Array.fromBase64(packed)
-      : Uint8Array.from(atob(packed), (c) => c.charCodeAt(0))
-    pages.set(page, JSON.parse(strFromU8(inflateSync(bytes))))
-    if (pages.size > 40) pages.delete(pages.keys().next().value)
+    const bytes =
+      typeof packed !== 'string'
+        ? packed
+        : Uint8Array.fromBase64
+          ? Uint8Array.fromBase64(packed)
+          : Uint8Array.from(atob(packed), (c) => c.charCodeAt(0))
+    cachePage(page, bytes)
   }
   return pages.get(page)[ch]
 }
 
 // Stroke coordinates are in a 1024-unit square, with the y-axis pointing upwards.
 export function handwritingLayout(text, tracking) {
-  const model = load('sc'),
-    font = model.fontAt(400)
+  let model, font
   const missing = new Set(),
     still = new Set(),
     unknown = new Set(),
@@ -36,7 +41,8 @@ export function handwritingLayout(text, tracking) {
         item.first = total
         total += entry.strokes.length
       } else if (/\s/u.test(char)) width = char === '　' ? 1024 : 512
-      else if (model.has(char)) {
+      else if ((model ??= load('sc')).has(char)) {
+        font ??= model.fontAt(400)
         const g = inspect(font, char)
         item.path = g.d
         item.factor = 820 / model.up
