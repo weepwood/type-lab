@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.jpg binary
+*.png binary
+*.ttf binary
+*.otf binary
+assets/pen.json -diff
+assets/lanting.json -diff
+ARPHICPL.TXT -text
+assets/*.txt -text
