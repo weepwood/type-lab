@@ -1,0 +1,36 @@
+{
+  "name": "type-lab",
+  "version": "8.0.0",
+  "description": "字体解剖室 · Type Lab",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "npm run test:app && npm run test:atlas",
+    "test:app": "node tests/verify.mjs",
+    "test:atlas": "node tests/test-atlas.mjs",
+    "scroll": "node tools/export-scroll.mjs"
+  },
+  "type": "module",
+  "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
+    "fflate": "0.8.2",
+    "hanzi-writer-data": "2.0.1",
+    "harfbuzzjs": "^1.6.4",
+    "mp4-muxer": "^5.2.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/weepwood/type-lab.git"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1"
+  }
+}
