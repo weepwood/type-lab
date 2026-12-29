@@ -1,0 +1,230 @@
+.browse {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  margin-top: 10px;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #e4dcd1;
+  background: #fbf9f4;
+  border-radius: 8px;
+  overflow: hidden;
+  color: #433427;
+  padding-right: 9px;
+}
+.browse > span {
+  width: 74px;
+  height: 56px;
+  background-position: 87% 3%;
+  background-size: 600px;
+}
+.browse strong {
+  flex: 1;
+  font: 600 15px/1.4 labsc;
+}
+.browse small {
+  font: 11px labsc;
+  color: #a13a25;
+  border: 1px solid #cc836e;
+  border-radius: 3px;
+  padding: 0 3px;
+  vertical-align: 2px;
+}
+.browse em {
+  font: 11px/1.45 labsc;
+  display: block;
+  color: #7b6c5d;
+  margin-top: 2px;
+}
+.browse:hover,
+.scrollActions button:hover,
+.scrollTools button:hover,
+.variants button:hover {
+  border-color: #c06340;
+}
+.leaf {
+  display: block;
+  border-radius: 4px;
+  overflow: hidden;
+}
+dialog:has(.scrollPicker) {
+  width: min(930px, 94vw);
+  max-height: 92dvh;
+}
+dialog:has(.scrollPicker) .modalhead {
+  z-index: 2;
+}
+.scrollTools,
+.scrollActions,
+.chosen {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: #776656;
+}
+.scrollTools {
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.scrollActions button,
+.scrollTools button,
+.leaveScroll {
+  border: 1px solid #dbd4cb;
+  border-radius: 7px;
+  font-size: 13px;
+  height: 34px;
+  color: #45382e;
+  padding: 0 13px;
+}
+.scrollActions .confirm,
+.scrollTools button,
+.leaveScroll {
+  background: #342a22;
+  color: #fff;
+  border-color: #342a22;
+}
+.facsimile {
+  width: 100%;
+  overflow: auto;
+  border-radius: 8px;
+  scrollbar-color: #a68368 #efe6d8;
+}
+.facsimile svg {
+  height: clamp(235px, 42vh, 440px);
+  max-width: none;
+  display: block;
+}
+.facsimile rect {
+  fill: transparent;
+  cursor: pointer;
+  stroke-width: 5px;
+}
+.facsimile rect:hover,
+.facsimile rect.here {
+  fill: #fff6;
+  stroke: #aa3017;
+}
+.inspectInk {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-block: 18px;
+}
+.inspectInk > .leaf {
+  width: 105px;
+  flex-shrink: 0;
+}
+.inspectInk > div {
+  min-width: 0;
+  flex: 1;
+}
+.chosen strong {
+  font: 600 22px labsc;
+  color: #251d17;
+}
+.variants {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  margin-top: 6px;
+  scrollbar-width: thin;
+}
+.variants button {
+  width: 54px;
+  padding: 2px;
+  flex: 0 0 54px;
+  border: 2px solid transparent;
+  border-radius: 7px;
+}
+.variants button[aria-pressed='true'] {
+  border-color: #e55329;
+}
+.scrollPicker p {
+  font: 12px/1.7 labsc;
+  color: #827460;
+  margin-top: 14px;
+}
+.scrollPicker a {
+  text-decoration: underline;
+}
+.jumpButtons .leaf {
+  width: 32px;
+}
+.scrollMsg {
+  font-size: 12px;
+  line-height: 1.65;
+  color: #876246;
+  margin-top: 8px;
+}
+.leaveScroll {
+  margin-top: 9px;
+  width: 100%;
+}
+@media (max-width: 650px) {
+  .inspectInk > .leaf {
+    width: 72px;
+  }
+  .chosen {
+    gap: 6px;
+    font-size: 12px;
+  }
+  .inspectInk {
+    gap: 10px;
+  }
+  .scrollActions button {
+    flex: auto;
+    padding: 0 5px;
+  }
+  dialog:has(.scrollPicker) article {
+    padding-inline: 15px;
+  }
+  .scrollTools span {
+    font-size: 11px;
+  }
+  .scrollTools button {
+    font-size: 12px;
+    padding: 0 7px;
+  }
+  .scrollTools {
+    gap: 4px;
+  }
+  .browse {
+    gap: 9px;
+  }
+}
+
+.jumpItem {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex: none;
+}
+.jumpButtons .jumpItem > button {
+  min-width: 54px;
+  flex-basis: auto;
+}
+.jumpButtons .jumpItem > .openShape {
+  font-size: 11px;
+  color: #905131;
+  border: 0;
+  border-radius: 4px;
+  padding: 2px 0;
+  min-height: 22px;
+  background: #f8f5ef;
+  margin-top: 3px;
+}
+.jumpButtons .jumpItem > .openShape:hover {
+  color: #c74119;
+  background: #ffefe8;
+}
+.overviewToggle {
+  margin-top: 8px;
+  width: 100%;
+  font: 13px labsc;
+  color: #785038;
+  background: #f8f5ef;
+  padding: 7px;
+  border-radius: 7px;
+}

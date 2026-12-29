@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>兰亭序 · 运笔标注图谱</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #f5f2e9;
+      color: #302f28;
+      max-width: 1240px;
+      margin: auto;
+      padding: 0 4vw 22px;
+      font:
+        14px/1.65 'Microsoft YaHei',
+        sans-serif;
+      --red: #993626;
+      --line: #d9d3c4;
+      --teal: #226a64;
+      --song: 'Songti SC', 'Noto Serif CJK SC', SimSun, serif;
+    }
+    header,
+    nav,
+    .line,
+    .tools,
+    section,
+    .bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header {
+      border-bottom: 1px solid #aaa28d;
+      height: 82px;
+      gap: 16px;
+    }
+    h1,
+    h2 {
+      margin: 0;
+      font: 600 26px var(--song);
+      letter-spacing: 0.07em;
+    }
+    h2 {
+      font-size: 19px;
+    }
+    .seal {
+      font: 17px/1 var(--song);
+      color: white;
+      background: var(--red);
+      border-radius: 4px;
+      padding: 5px;
+      box-shadow: inset 0 0 0 2px #f5f2e9;
+      outline: 1px solid var(--red);
+    }
+    small,
+    .desc,
+    footer {
+      color: #706c5e;
+      font-size: 13px;
+    }
+    header small {
+      margin-left: auto;
+      letter-spacing: 0.12em;
+    }
+    nav {
+      margin: 18px 0;
+    }
+    button,
+    select,
+    input {
+      background: transparent;
+      color: inherit;
+      min-width: 0;
+      border: 1px solid var(--line);
+      font: inherit;
+      border-radius: 5px;
+      padding: 6px 12px;
+    }
+    button,
+    select,
+    input[type='range'] {
+      cursor: pointer;
+    }
+    button:hover,
+    button:focus-visible {
+      border-color: var(--red);
+      color: var(--red);
+    }
+    button[aria-pressed='true'],
+    #play {
+      background: var(--red);
+      color: white;
+      border-color: var(--red);
+    }
+    button:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+    input[type='range'] {
+      flex: 1;
+      padding: 0;
+      accent-color: var(--red);
+    }
+    #query {
+      width: 110px;
+    }
+    nav select {
+      max-width: 180px;
+    }
+    #glyphs {
+      display: flex;
+      gap: 4px;
+      overflow: auto;
+      flex: 1;
+      scrollbar-width: thin;
+    }
+    #glyphs button {
+      font: 19px var(--song);
+      flex: none;
+      padding: 7px;
+      border-color: transparent;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(334px, 1fr);
+      background: #fdfbf6;
+      border: 1px solid var(--line);
+    }
+    article {
+      min-width: 0;
+      border-right: 1px solid var(--line);
+    }
+    #art {
+      width: 100%;
+      height: clamp(350px, 55vh, 580px);
+      display: block;
+      cursor: pointer;
+    }
+    aside {
+      padding: 26px 28px;
+    }
+    .line {
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .bar {
+      margin-top: 15px;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .bar button {
+      padding: 4px 9px;
+      font-size: 13px;
+    }
+    .tools {
+      padding: 13px 18px;
+      border-top: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+    #play {
+      min-width: 72px;
+    }
+    .tools select {
+      padding-inline: 6px;
+    }
+    time {
+      font: 12px monospace;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 20px 0;
+    }
+    .num {
+      font:
+        14px Georgia,
+        serif;
+      color: var(--red);
+      letter-spacing: 0.12em;
+    }
+    #graph {
+      width: 100%;
+      height: 78px;
+      display: block;
+      margin: 10px 0;
+      cursor: crosshair;
+    }
+    #status {
+      color: var(--teal);
+    }
+    .desc {
+      margin: 12px 0 0;
+    }
+    #source {
+      width: 74px;
+      height: 74px;
+      display: block;
+    }
+    .legend {
+      display: flex;
+      gap: 16px;
+      color: #777263;
+      margin-top: 14px;
+      font-size: 13px;
+    }
+    .legend span::before {
+      content: '';
+      display: inline-block;
+      border-radius: 50%;
+      width: 8px;
+      height: 8px;
+      background: var(--red);
+      margin-right: 6px;
+    }
+    .legend span + span::before {
+      background: var(--teal);
+    }
+    footer {
+      padding: 14px 0;
+    }
+    a {
+      color: inherit;
+    }
+    #focus {
+      flex: 1;
+    }
+    #notice {
+      color: var(--red);
+    }
+    #jump {
+      margin-left: auto;
+    }
+    #jump button {
+      padding: 5px 10px;
+    }
+    @media (max-width: 850px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      article {
+        border: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      nav {
+        flex-wrap: wrap;
+      }
+      #glyphs {
+        order: 3;
+        flex-basis: 100%;
+      }
+      header small {
+        display: none;
+      }
+      header {
+        height: 64px;
+      }
+      h1 {
+        font-size: 21px;
+      }
+      aside {
+        padding: 20px;
+      }
+      #art {
+        height: min(90vw, 49vh);
+      }
+      .tools {
+        padding: 10px;
+        gap: 6px;
+      }
+      .tools time {
+        display: none;
+      }
+      .tools button {
+        padding: 5px 8px;
+      }
+      nav select {
+        flex: 1;
+      }
+      #query {
+        width: 94px;
+      }
+      body {
+        padding-inline: 12px;
+      }
+      nav {
+        margin: 12px 0;
+        gap: 7px;
+      }
+      #jump {
+        display: flex;
+        gap: 4px;
+      }
+    }
+  </style>
+  <header>
+    <span class="seal">蘭<br />亭</span>
+    <h1>兰亭序 · 运笔标注图谱</h1>
+    <small>神龙本　/　28 列　324 字位</small>
+  </header>
+  <nav>
+    <select id="cols" aria-label="原卷列"></select>
+    <div id="glyphs"></div>
+    <input
+      type="search"
+      id="query"
+      aria-label="查字或编号"
+      placeholder="查字或编号"
+    /><button id="find">查找</button>
+  </nav>
+  <div id="notice" role="status"></div>
+  <main>
+    <article>
+      <canvas
+        id="art"
+        width="1200"
+        height="1000"
+        aria-label="字位及笔锋轨迹"
+      ></canvas>
+      <div class="tools">
+        <button id="play">回放</button
+        ><input
+          id="seek"
+          type="range"
+          min="0"
+          max="10000"
+          aria-label="书写进度"
+        /><time></time
+        ><select id="speed" aria-label="速度">
+          <option value=".25">¼ 倍</option>
+          <option value=".5" selected>½ 倍</option>
+          <option value="1">1 倍</option>
+          <option value="2">2 倍</option>
+        </select>
+      </div>
+    </article>
+    <aside>
+      <section>
+        <canvas id="source" width="180" height="180"></canvas>
+        <div id="focus">
+          <div class="num"></div>
+          <h2 id="title"></h2>
+        </div>
+        <div id="jump">
+          <button id="prev" aria-label="上一字">←</button>
+          <button id="next" aria-label="下一字">→</button>
+        </div>
+      </section>
+      <div class="bar" id="modes">
+        <button>轨迹叠印</button><button>原帖局部</button
+        ><button>书写回放</button>
+      </div>
+      <div class="legend">
+        <span>行笔 · 圆点起笔</span><span>提锋 · 虚线过渡</span>
+      </div>
+      <hr />
+      <div class="line">
+        <h2>运笔分段</h2>
+        <small id="part"></small>
+      </div>
+      <div class="bar" id="steps"></div>
+      <p class="desc">
+        点数字单独演示一段，点「全字」恢复。连续牵丝可合为一段，断墨处可能拆段。
+      </p>
+      <hr />
+      <div class="line">
+        <h2>提按与节奏</h2>
+        <span id="status"></span>
+      </div>
+      <canvas
+        id="graph"
+        width="900"
+        height="170"
+        aria-label="提按示意曲线"
+      ></canvas>
+      <div class="line">
+        <small>提轻 ↓　按重 ↑</small><small id="beat"></small>
+      </div>
+      <p class="desc" id="warning"></p>
+    </aside>
+  </main>
+  <footer>
+    据<a
+      href="https://commons.wikimedia.org/wiki/File:LantingXu_Shenglongben.jpg"
+      >神龙本扫描图</a
+    >逐字标点并按墨迹校准。图中方向、压力与时长均为推演。输入同一个字反复查找可逐一查看不同写法，方向键切字，空格播放。
+  </footer>
+  <script>
+    /*DATA*/
+  </script>
+  <script>
+    /*CODE*/
+  </script>
+</html>
