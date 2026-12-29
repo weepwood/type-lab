@@ -6,7 +6,9 @@
 
 **[打开字体解剖室](https://weepwood.github.io/type-lab/)**　·　[查看运笔图谱](https://weepwood.github.io/type-lab/atlas.html)　·　[播放《兰亭序》全卷](https://weepwood.github.io/type-lab/scroll.html)
 
-工作台内置字体和笔顺数据，首次打开需要加载约 63 MB 的网页。想先看书法动画，可以直接打开约 4 MB 的全卷播放器。
+在线工作台首次打开只需约 0.86 MB 的资源（按解压后大小计算），可直接播放「永和九年」。切换字体、使用帖外字或查看汉字笔顺时，再加载需要的字体或数据分组。查看原卷时才加载高清扫描图。同一页面内已加载的资源会复用。
+
+输入和字体解析都在浏览器内完成。在线版会向本站请求对应的字体及字形数据文件，请求路径可能反映所用字形的范围。需要完全断网使用时，请下载下方完整单文件版。
 
 **[下载最新版](https://github.com/weepwood/type-lab/releases/latest)**　·　[使用指南](docs/guide.md)　·　[标注格式](docs/guide.md#运笔数据与复核)　·　[素材与许可](NOTICE.md)
 
@@ -52,7 +54,16 @@ npm run scroll
 
 ## GitHub Pages 部署
 
-[GitHub Actions](https://github.com/weepwood/type-lab/actions/workflows/test.yml) 在拉取请求中运行构建、浏览器测试和全卷导出。合并到 `main` 后，检查通过时会自动发布 `dist/` 中的三个页面。需要重新部署时，在 Actions 页面选择 `Run workflow` 并指定 `main`。在自己的仓库部署时，先在 Settings → Pages 中将来源选为 GitHub Actions，再将上面的演示链接改为自己的站点地址。
+[GitHub Actions](https://github.com/weepwood/type-lab/actions/workflows/test.yml) 分别测试两种构建。合并到 `main` 后，检查通过时会自动发布 `site/`。需要重新部署时，在 Actions 页面选择 `Run workflow` 并指定 `main`。在自己的仓库部署时，先在 Settings → Pages 中将来源选为 GitHub Actions，再将上面的演示链接改为自己的站点地址。
+
+完成上面的构建和全卷导出后，运行以下命令验证在线版。用本地 HTTP 服务器预览 `site/`，或直接双击 `dist/` 中的离线版。
+
+```sh
+npm run build:pages
+npm run test:pages
+```
+
+在线版将中文笔顺按每 64 个 Unicode 码位一组压缩，将《兰亭序》墨迹和运笔数据按列分组。字体按文件加载，首次切换到 Noto Sans SC 或需要它补字时约需 11 MB。测试会检查首页初始资源合计小于 1 MB、失败重试、快速切字、资源复用及离线导出。
 
 ## 参与开发
 

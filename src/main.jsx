@@ -21,7 +21,8 @@ import {
   X,
   Info,
 } from '@phosphor-icons/react'
-import { load, fonts, clamp, code } from './type'
+import { Loading, useFontAction } from './resources'
+import { load, fonts, clamp, code, engine, hasFont } from './type'
 import { Stage, dataFor } from './Stage'
 import { Animator } from './Animator'
 import { defaults } from './compose'
@@ -344,8 +345,9 @@ function App() {
   const timer = useRef(),
     file = useRef(),
     svgRef = useRef()
-  const model = load(key),
-    animated = mode === 3,
+  const action = useFontAction()
+  const animated = mode === 3,
+    model = !animated || !options.hand ? load(key) : null,
     paired = mode === 1,
     layers = levels[mode],
     selected = paired ? pair : c
@@ -355,6 +357,8 @@ function App() {
     timer.current = setTimeout(() => say(''), 2600)
   }
   function fontChange(k, s = c, p = pair) {
+    if (!hasFont(k)) return action.run(k, () => fontChange(k, s, p))
+    action.cancel()
     say('')
     const m = load(k),
       a = samples(m, s, p)
@@ -364,9 +368,14 @@ function App() {
     setWeight(clamp(weight, m.min, m.max))
   }
   function choose(t) {
+    action.cancel()
     if (!t) return false
     say('')
     if (![...t].every(model.has)) {
+      if (!hasFont('sc')) {
+        action.run('sc', () => choose(t))
+        return true
+      }
       if ([...t].every(load('sc').has)) {
         fontChange('sc', paired ? c : t, paired ? t : pair)
         notify('已切换至支持该字符的 Noto Sans SC')
@@ -383,6 +392,7 @@ function App() {
     return true
   }
   const pool = useMemo(() => {
+    if (animated) return []
     const a = charset(model)
     let items = paired
       ? [
@@ -394,12 +404,17 @@ function App() {
       : a
     if (!items.includes(selected)) items = [selected, ...items]
     return [...new Set(items)]
-  }, [model, selected, paired])
+  }, [animated, model, selected, paired])
   const data = useMemo(
-    () => dataFor(model, weight, c, pair),
-    [model, weight, c, pair],
+    () => animated ? null : dataFor(model, weight, c, pair),
+    [animated, model, weight, c, pair],
   )
   function demo(i) {
+    const target = i === 1 ? 'sc' : 'serif'
+    if (!hasFont(target)) {
+      open('')
+      return action.run(target, () => demo(i))
+    }
     restore()
     if (i === 1) {
       setKey('sc')
@@ -413,6 +428,7 @@ function App() {
     open('')
   }
   function restore() {
+    action.cancel()
     say('')
     setOptions(defaults)
     setWeight(500)
@@ -458,6 +474,7 @@ function App() {
     try {
       if (f.size > 64 * 1024 * 1024 || !/\.(ttf|otf)$/i.test(f.name))
         throw Error()
+      await engine()
       const k = 'user' + Date.now(),
         m = load(k, await f.arrayBuffer())
       fontChange(k)
@@ -499,33 +516,35 @@ function App() {
     setTimeout(() => URL.revokeObjectURL(url), 20000)
     notify('已导出当前视图 · SVG')
   }
-  const { g } = data
-  const types = g.commands.map((cmd) => cmd.type)
+  const g = data?.g
+  const types = g?.commands.map((cmd) => cmd.type) ?? []
   const kind = types.includes('C')
     ? '三次贝塞尔'
     : types.includes('Q')
       ? '二次贝塞尔'
       : '直线轮廓'
   const applied =
-    (kern ? data.kern : 0) + Math.round((manual * model.up) / 1000)
-  const stats = paired
-    ? [
-        ['内置字偶距', data.kern],
-        ['合计调整', applied],
-        ['组合宽度', data.raw.width + applied],
-        ['每 em 单位', model.up],
-      ]
-    : [
-        ['锚点', g.nodes.length],
-        ['控制点', g.controls.length],
-        ['轮廓', g.contours],
-        ['前进宽度', g.advance],
-      ]
+    !animated && (kern ? data.kern : 0) + Math.round((manual * model.up) / 1000)
+  const stats = animated
+    ? []
+    : paired
+      ? [
+          ['内置字偶距', data.kern],
+          ['合计调整', applied],
+          ['组合宽度', data.raw.width + applied],
+          ['每 em 单位', model.up],
+        ]
+      : [
+          ['锚点', g.nodes.length],
+          ['控制点', g.controls.length],
+          ['轮廓', g.contours],
+          ['前进宽度', g.advance],
+        ]
   const changeLayer = (k) => {
     let updated = { ...layers, [k]: !layers[k] }
     setLevels(levels.map((v, i) => (i === mode ? updated : v)))
   }
-  const fontField = (
+  const fontField = model && (
     <div className="field">
       <label htmlFor="fontSelect">字体</label>
       <div className="flex gap-2">
@@ -600,8 +619,14 @@ function App() {
                 aria-pressed={mode === i}
                 className={mode === i ? 'active' : ''}
                 onClick={() => {
-                  tab(i)
-                  say('')
+                  const go = () => {
+                    tab(i)
+                    say('')
+                  }
+                  if (i === 3 && options.hand) {
+                    action.cancel()
+                    go()
+                  } else action.run(key, go)
                 }}
               >
                 <I size={20} weight={mode === i ? 'bold' : 'regular'} />
@@ -646,6 +671,8 @@ function App() {
               Toggle,
               Slider,
               fontField,
+              requestFont: (fn) => action.run(key, fn),
+              cancelFont: action.cancel,
               restore,
               notify,
             }}
@@ -680,7 +707,10 @@ function App() {
               <section className="settings">
                 <div className="sectTitle flex items-center justify-between">
                   <h2>{paired ? '字距设置' : '字形设置'}</h2>
-                  <button className="reset" onClick={restore}>
+                  <button
+                    className="reset"
+                    onClick={() => action.run('serif', restore)}
+                  >
                     <ArrowCounterClockwise size={16} />
                     重置
                   </button>
@@ -799,6 +829,9 @@ function App() {
             </div>
           )}
         </Modal>
+      )}
+      {action.status && (
+        <Loading status={action.status} cancel={action.cancel} />
       )}
       {notice && (
         <div role="status" className="toast">

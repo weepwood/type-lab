@@ -30,7 +30,6 @@ export const defaults = {
   loop: true,
 }
 export function compose(text, model, weight, tracking) {
-  const chinese = load('sc')
   const missing = new Set()
   const families = new Map()
   function get(m) {
@@ -45,7 +44,11 @@ export function compose(text, model, weight, tracking) {
   for (const line of text.normalize('NFC').replace(/\t/g, '  ').split('\n')) {
     const runs = []
     for (const char of line) {
-      const m = model.has(char) ? model : chinese.has(char) ? chinese : null
+      const m = model.has(char)
+        ? model
+        : load('sc').has(char)
+          ? load('sc')
+          : null
       if (!m) {
         missing.add(char)
         continue

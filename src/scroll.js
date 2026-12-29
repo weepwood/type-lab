@@ -1,4 +1,3 @@
-import pen from '../assets/pen.json'
 const equivalents =
   '岁歲 会會 兰蘭 阴陰 修脩 群羣 贤賢 毕畢 长長 岭領 嶺領 带帶 为為 觞觴 虽雖 无無 丝絲 弦絃 诠詮 咏詠 畅暢 叙敘 敍敘 气氣 风風 观觀 类類 游遊 骋騁 怀懷 懐懷 极極 视視 听聽 娱娛 乐樂 与與 诸諸 内內 托託 万萬 静靜 当當 於於 扵於 暂暫 将將 随隨 迁遷 系係 俛俛 间間 閒間 陈陳 迹迹 跡迹 犹猶 况況 终終 尽盡 岂豈 览攬 覽攬 揽攬 尝嘗 临臨 虚虛 诞誕 齐齊 殇殤 后後 录錄 异異 撰撰 嵗歲 隂陰 暎映'.split(
     ' ',
@@ -53,7 +52,7 @@ export function scrollGlyph(d, originalSize = false) {
       return s + 'Z'
     })
     .join('')
-  const { parts, beat } = pen[d.id]
+  const { parts, beat } = d.pen ?? window.penData[d.id]
   const strokes = parts.map(([, , r]) => {
     const xy = []
     for (let j = 0; j < r.length; j += 3)

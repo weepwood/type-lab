@@ -1740,3 +1740,18 @@ pre {
     padding-inline: 6px;
   }
 }
+
+.resource {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+.resource:not(.toast) {
+  color: #6e6457;
+  background: #faf8f1;
+  min-height: 180px;
+}
+.toast.resource { z-index: 30; pointer-events: auto; }
+.resource button { border-bottom: 1px solid currentColor; }

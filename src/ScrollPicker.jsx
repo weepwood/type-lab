@@ -1,13 +1,15 @@
 import { useState, useRef, useLayoutEffect } from 'react'
 import { corpus, matches } from './scroll'
 import { CaretRight } from '@phosphor-icons/react'
-const url = URL.createObjectURL(
-  new Blob(
-    [Uint8Array.from(atob(window.scrollImage), (c) => c.charCodeAt(0))],
-    { type: 'image/jpeg' },
-  ),
-)
-export function Fragment({ d, pad = 6 }) {
+const url =
+  window.webAssets?.original ??
+  URL.createObjectURL(
+    new Blob(
+      [Uint8Array.from(atob(window.scrollImage), (c) => c.charCodeAt(0))],
+      { type: 'image/jpeg' },
+    ),
+  )
+export function Fragment({ d, pad = 6, preview = false }) {
   const [x, y, w, h] = d.rect
   const z = Math.max(w, h) + pad * 2
   return (
@@ -16,14 +18,22 @@ export function Fragment({ d, pad = 6 }) {
       viewBox={[x + w / 2 - z / 2, y + h / 2 - z / 2, z, z].join(' ')}
       aria-label={d.ch + ' · 第' + d.col + '列第' + d.i + '字'}
     >
-      <image href={url} width="3629" height="1190" />
+      <image
+        href={preview ? (window.webAssets?.preview ?? url) : url}
+        width="3629"
+        height="1190"
+      />
     </svg>
   )
 }
 export function Browse({ onClick, whole }) {
   return (
     <button className="browse" onClick={onClick}>
-      <span style={{ backgroundImage: 'url(' + url + ')' }} />
+      <span
+        style={{
+          backgroundImage: 'url(' + (window.webAssets?.preview ?? url) + ')',
+        }}
+      />
       <strong>
         兰亭序 <small>神龙本</small>
         <em>{whole ? '全卷回放中' : '原卷选字 · 异体对照'}</em>

@@ -20,7 +20,8 @@ import {
   UploadSimple,
   GridFour,
 } from '@phosphor-icons/react'
-import { load } from './type'
+import { load, engine, FontNeeded } from './type'
+import { Loading, pendingPages, useDownloads } from './resources'
 import { Browse, Fragment, ScrollPicker } from './ScrollPicker'
 import { corpus, matches } from './scroll'
 import { scriptLayout } from './script-layout'
@@ -497,6 +498,8 @@ export function Animator({
   Toggle,
   Slider,
   fontField,
+  requestFont,
+  cancelFont,
   restore,
   notify,
 }) {
@@ -541,6 +544,7 @@ export function Animator({
     try {
       if (f.size > 64 * 1024 * 1024 || !/\.(ttf|otf)$/i.test(f.name))
         throw Error()
+      await engine()
       const key = 'script' + Date.now(),
         m = load(key, await f.arrayBuffer())
       setLocal({ key, name: m.name })
@@ -582,28 +586,44 @@ export function Animator({
       }
     update({ text: safe, pins: kept, whole: false })
   }
-  const layout = useMemo(
+  const [version, refresh] = useState(0)
+  const prepared = useMemo(() => {
+    const pages = pendingPages(options)
+    if (pages.length) return { pages }
+    try {
+      return {
+        pages: [],
+        layout: cursive
+          ? scriptLayout(text, tracking, face, vertical, pins, whole)
+          : hand
+            ? { ...handwritingLayout(text, tracking), brush }
+            : compose(text, model, weight, tracking),
+      }
+    } catch (e) {
+      if (e instanceof FontNeeded) return { pages: ['font:' + e.key] }
+      throw e
+    }
+  }, [
+    version,
+    text,
+    model,
+    weight,
+    tracking,
+    hand,
+    brush,
+    cursive,
+    face,
+    vertical,
+    pins,
+    whole,
+  ])
+  const loading = useDownloads(prepared.pages, refresh)
+  const layout = prepared.layout ?? { items: [] }
+  const scene = useMemo(
     () =>
-      cursive
-        ? scriptLayout(text, tracking, face, vertical, pins, whole)
-        : hand
-          ? { ...handwritingLayout(text, tracking), brush }
-          : compose(text, model, weight, tracking),
-    [
-      text,
-      model,
-      weight,
-      tracking,
-      hand,
-      brush,
-      cursive,
-      face,
-      vertical,
-      pins,
-      whole,
-    ],
+      loading ? { items: [], seconds: 0, chars: 0, total: 0 } : compile(layout),
+    [prepared],
   )
-  const scene = useMemo(() => compile(layout), [layout])
   const duration = cursive
     ? Math.max(2, Math.round((scene.seconds / speed) * 10) / 10)
     : hand
@@ -634,17 +654,21 @@ export function Animator({
           (brush ? ' calligraphy' : '')
         }
       >
-        <TraceCanvas
-          control={control}
-          key={resetID}
-          {...{
-            scene,
-            settings: config,
-            blocked: !!popup || !!picker,
-            focus,
-            setFocus,
-          }}
-        />
+        {loading ? (
+          <Loading status={loading} />
+        ) : (
+          <TraceCanvas
+            control={control}
+            key={resetID}
+            {...{
+              scene,
+              settings: config,
+              blocked: !!popup || !!picker,
+              focus,
+              setFocus,
+            }}
+          />
+        )}
         <aside>
           <section className="motionSettings">
             <div className="sectTitle flex items-center justify-between">
@@ -667,15 +691,21 @@ export function Animator({
                   aria-pressed={
                     hand ? i === (cursive ? 4 : brush ? 3 : 2) : i === +parallel
                   }
-                  onClick={() =>
-                    update({
-                      whole: false,
-                      hand: i >= 2,
-                      brush: i >= 3,
-                      cursive: i === 4,
-                      parallel: i === 1,
-                    })
-                  }
+                  onClick={() => {
+                    const chooseMode = () =>
+                      update({
+                        whole: false,
+                        hand: i >= 2,
+                        brush: i >= 3,
+                        cursive: i === 4,
+                        parallel: i === 1,
+                      })
+                    if (i < 2) requestFont(chooseMode)
+                    else {
+                      cancelFont()
+                      chooseMode()
+                    }
+                  }}
                 >
                   {title}
                 </button>
@@ -869,7 +899,7 @@ export function Animator({
                           title={'从「' + g.char + '」起笔'}
                         >
                           {source && g.entry.source != null ? (
-                            <Fragment d={corpus[g.entry.source]} />
+                            <Fragment d={corpus[g.entry.source]} preview />
                           ) : cursive ? (
                             <span
                               className="glyphSample"
@@ -900,7 +930,7 @@ export function Animator({
                         )}
                       </div>
                     ))}
-                  {!scene.total && (
+                  {!loading && !scene.total && (
                     <small>
                       {cursive ? '输入汉字查看笔势' : '输入汉字查看笔顺'}
                     </small>
@@ -1084,7 +1114,11 @@ export function Animator({
           />
         ) : (
           <Modal title="导出动画" close={close}>
-            <p>请先输入一段可以显示的文字。</p>
+            <p>
+              {loading
+                ? '请等待所需资源加载完成后再导出。'
+                : '请先输入一段可以显示的文字。'}
+            </p>
           </Modal>
         ))}
     </>
