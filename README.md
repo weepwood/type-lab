@@ -1,12 +1,18 @@
 # 字体解剖室 · Type Lab
 
-在浏览器里拆解字形、观察笔锋，或让一段自定义文字沿着贝塞尔曲线写出来。下载单个 HTML 文件后即可离线使用，导入的字体留在本机。
+在浏览器里拆解字形、观察笔锋，或让一段自定义文字沿着贝塞尔曲线写出来。可以直接在线体验，也可以下载单个 HTML 文件离线使用。导入的字体留在本机。
+
+## 在线演示
+
+**[打开字体解剖室](https://weepwood.github.io/type-lab/)**　·　[查看运笔图谱](https://weepwood.github.io/type-lab/atlas.html)　·　[播放《兰亭序》全卷](https://weepwood.github.io/type-lab/scroll.html)
+
+工作台内置字体和笔顺数据，首次打开需要加载约 63 MB 的网页。想先看书法动画，可以直接打开约 4 MB 的全卷播放器。
 
 **[下载最新版](https://github.com/weepwood/type-lab/releases/latest)**　·　[使用指南](docs/guide.md)　·　[标注格式](docs/guide.md#运笔数据与复核)　·　[素材与许可](NOTICE.md)
 
 ![在神龙本「永」字的扫描图上观察分段、提笔与压力变化](docs/atlas.png)
 
-## 选择一个入口
+## 离线下载
 
 | 下载文件 | 能做什么 |
 | --- | --- |
@@ -43,6 +49,10 @@ npm run scroll
 ```
 
 全卷文件写入 `dist/scroll.html`。在 Linux 环境中可用 `npx playwright install --with-deps chromium` 同时安装系统依赖。
+
+## GitHub Pages 部署
+
+[GitHub Actions](https://github.com/weepwood/type-lab/actions/workflows/test.yml) 在拉取请求中运行构建、浏览器测试和全卷导出。合并到 `main` 后，检查通过时会自动发布 `dist/` 中的三个页面。需要重新部署时，在 Actions 页面选择 `Run workflow` 并指定 `main`。在自己的仓库部署时，先在 Settings → Pages 中将来源选为 GitHub Actions，再将上面的演示链接改为自己的站点地址。
 
 ## 参与开发
 
